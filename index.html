@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tree Chat — Ngobrol, Berbagi, Tumbuh Bersama</title>
+<meta name="description" content="Tree Chat: aplikasi chatting, grup, saluran, dan berbagi source code, file, serta website dalam satu tempat.">
+<link rel="icon" href="icon.png">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  /* =========================================
+     PENGATURAN — ganti link download di sini
+     ========================================= */
+  :root{
+    --green:#22b455;
+    --green-deep:#16823c;
+    --ink:#0e1411;
+    --muted:#5b6660;
+    --glass:rgba(255,255,255,.42);
+    --glass-strong:rgba(255,255,255,.62);
+    --stroke:rgba(255,255,255,.75);
+    --shadow:0 10px 40px rgba(40,70,60,.12);
+    --radius:28px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{
+    font-family:'Plus Jakarta Sans',system-ui,sans-serif;
+    color:var(--ink);
+    background:#eef3ee;
+    min-height:100vh;
+    overflow-x:hidden;
+    line-height:1.55;
+  }
+
+  /* ---------- Latar blob lembut ---------- */
+  .bg{position:fixed;inset:0;z-index:-1;overflow:hidden;
+    background:linear-gradient(160deg,#dff3e6 0%,#e4e2f0 45%,#efe6ee 70%,#e9eedb 100%)}
+  .blob{position:absolute;border-radius:50%;filter:blur(70px);opacity:.7;animation:float 18s ease-in-out infinite}
+  .b1{width:460px;height:460px;background:#a8e8bd;top:-120px;left:-120px}
+  .b2{width:420px;height:420px;background:#d9c6ee;top:30%;right:-140px;animation-delay:-6s}
+  .b3{width:380px;height:380px;background:#e3ecb8;bottom:-120px;left:20%;animation-delay:-12s}
+  @keyframes float{0%,100%{transform:translate(0,0) scale(1)}50%{transform:translate(40px,-30px) scale(1.08)}}
+
+  /* ---------- Liquid glass ---------- */
+  .glass{
+    background:var(--glass);
+    backdrop-filter:blur(22px) saturate(170%);
+    -webkit-backdrop-filter:blur(22px) saturate(170%);
+    border:1px solid var(--stroke);
+    box-shadow:var(--shadow), inset 0 1px 0 rgba(255,255,255,.9), inset 0 -1px 0 rgba(255,255,255,.25);
+    position:relative;
+  }
+  .glass::before{ /* kilau cahaya di sisi atas */
+    content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;
+    background:linear-gradient(180deg,rgba(255,255,255,.55) 0%,rgba(255,255,255,0) 40%);
+    opacity:.6;
+  }
+
+  .wrap{max-width:1120px;margin:0 auto;padding:0 20px}
+
+  /* ---------- Navbar ---------- */
+  nav{position:sticky;top:14px;z-index:50;margin:14px auto 0;max-width:1120px;padding:0 20px}
+  .nav-inner{display:flex;align-items:center;justify-content:space-between;
+    padding:10px 10px 10px 16px;border-radius:999px}
+  .brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:1.1rem;text-decoration:none;color:var(--ink)}
+  .brand .logo{width:34px;height:34px;border-radius:10px}
+  .nav-links{display:flex;gap:6px}
+  .nav-links a{text-decoration:none;color:var(--muted);font-weight:600;font-size:.92rem;padding:8px 14px;border-radius:999px;transition:.2s}
+  .nav-links a:hover{background:rgba(255,255,255,.6);color:var(--ink)}
+
+  /* ---------- Tombol ---------- */
+  .btn{display:inline-flex;align-items:center;gap:10px;text-decoration:none;font-weight:700;
+    border-radius:999px;padding:14px 26px;transition:transform .2s, box-shadow .2s;cursor:pointer;border:none;font-family:inherit;font-size:1rem}
+  .btn:hover{transform:translateY(-2px)}
+  .btn-primary{color:#fff;background:linear-gradient(180deg,#34c867,var(--green-deep));
+    box-shadow:0 10px 30px rgba(34,180,85,.4), inset 0 1px 0 rgba(255,255,255,.45)}
+  .btn-primary:hover{box-shadow:0 14px 38px rgba(34,180,85,.5), inset 0 1px 0 rgba(255,255,255,.45)}
+  .btn-ghost{color:var(--ink)}
+  .btn-sm{padding:10px 18px;font-size:.9rem}
+  .btn svg{width:20px;height:20px}
+
+  /* ---------- Hero ---------- */
+  .hero{display:grid;grid-template-columns:1.1fr .9fr;gap:40px;align-items:center;padding:80px 0 60px}
+  .pill{display:inline-flex;align-items:center;gap:8px;padding:7px 14px;border-radius:999px;
+    font-size:.85rem;font-weight:600;color:var(--green-deep);margin-bottom:22px}
+  .pill .dot{width:8px;height:8px;border-radius:50%;background:var(--green);box-shadow:0 0 0 4px rgba(34,180,85,.2)}
+  h1{font-size:clamp(2.6rem,6vw,4.4rem);line-height:1.05;letter-spacing:-.03em;font-weight:800}
+  h1 span{background:linear-gradient(90deg,var(--green-deep),#3aa8b8,#9b6ad1);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .lead{font-size:1.15rem;color:var(--muted);margin:20px 0 32px;max-width:480px}
+  .cta-row{display:flex;gap:12px;flex-wrap:wrap}
+  .meta{margin-top:22px;font-size:.85rem;color:var(--muted)}
+
+  /* ---------- Mockup ponsel ---------- */
+  .phones{position:relative;height:560px}
+  .phone{position:absolute;width:250px;border-radius:38px;padding:9px;overflow:hidden}
+  .phone .screen{border-radius:30px;overflow:hidden;aspect-ratio:691/1290;background:#e7efe9}
+  .phone img{width:100%;height:100%;object-fit:cover;object-position:top;display:block}
+  .phone.front{left:50%;top:0;transform:translateX(-30%) rotate(3deg);z-index:2}
+  .phone.back{left:50%;top:50px;transform:translateX(-95%) rotate(-6deg);opacity:.95}
+  .ph-fallback{width:100%;height:100%;display:grid;place-items:center;color:var(--muted);font-size:.85rem;text-align:center;padding:20px}
+
+  /* ---------- Section ---------- */
+  section{padding:70px 0}
+  .head{text-align:center;max-width:620px;margin:0 auto 44px}
+  .head h2{font-size:clamp(1.9rem,4vw,2.7rem);letter-spacing:-.02em;line-height:1.15}
+  .head p{color:var(--muted);margin-top:12px}
+
+  /* Fitur */
+  .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+  .card{border-radius:var(--radius);padding:26px;transition:transform .25s}
+  .card:hover{transform:translateY(-4px)}
+  .ic{width:52px;height:52px;border-radius:16px;display:grid;place-items:center;margin-bottom:16px;
+    background:rgba(34,180,85,.14);color:var(--green-deep)}
+  .ic svg{width:26px;height:26px}
+  .card h3{font-size:1.15rem;margin-bottom:6px}
+  .card p{color:var(--muted);font-size:.95rem}
+
+  /* Galeri */
+  .gallery{display:flex;gap:18px;overflow-x:auto;scroll-snap-type:x mandatory;padding:10px 4px 24px;scrollbar-width:none}
+  .gallery::-webkit-scrollbar{display:none}
+  .shot{flex:0 0 230px;scroll-snap-align:center;border-radius:34px;padding:8px}
+  .shot .screen{border-radius:27px;overflow:hidden;aspect-ratio:691/1290;background:#e7efe9}
+  .shot img{width:100%;height:100%;object-fit:cover;object-position:top;display:block}
+  .shot figcaption{text-align:center;font-weight:700;font-size:.9rem;padding:12px 0 6px}
+
+  /* Download */
+  .download{border-radius:40px;padding:56px 28px;text-align:center;overflow:hidden}
+  .download .big-logo{width:96px;height:96px;border-radius:26px;margin:0 auto 22px;box-shadow:0 14px 40px rgba(0,0,0,.18)}
+  .download h2{font-size:clamp(1.9rem,4vw,2.8rem);letter-spacing:-.02em}
+  .download p{color:var(--muted);margin:12px auto 30px;max-width:460px}
+  .store-row{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+  .store{display:flex;align-items:center;gap:12px;padding:12px 22px;border-radius:18px;text-decoration:none;color:var(--ink);text-align:left;transition:transform .2s}
+  .store:hover{transform:translateY(-2px)}
+  .store svg{width:28px;height:28px}
+  .store small{display:block;font-size:.72rem;color:var(--muted);font-weight:500}
+  .store b{font-size:1rem}
+  .store.dark{background:var(--ink);color:#fff;border:none;box-shadow:0 10px 30px rgba(0,0,0,.25)}
+  .store.dark small{color:#b9c2bd}
+
+  footer{text-align:center;color:var(--muted);font-size:.85rem;padding:40px 0 50px}
+
+  /* Animasi muncul */
+  .reveal{opacity:0;transform:translateY(24px);transition:opacity .7s ease, transform .7s ease}
+  .reveal.show{opacity:1;transform:none}
+
+  /* ---------- Responsif ---------- */
+  @media (max-width:900px){
+    .hero{grid-template-columns:1fr;text-align:center;padding-top:50px}
+    .lead{margin-left:auto;margin-right:auto}
+    .cta-row{justify-content:center}
+    .phones{height:470px}
+    .phone{width:210px}
+    .grid{grid-template-columns:1fr 1fr}
+    .nav-links{display:none}
+  }
+  @media (max-width:560px){
+    .grid{grid-template-columns:1fr}
+    .phones{height:400px}
+    .phone{width:180px}
+  }
+  @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<div class="bg"><div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div></div>
+
+<!-- Logo Tree Chat (SVG, dipakai ulang di beberapa tempat) -->
+<svg width="0" height="0" style="position:absolute">
+  <symbol id="tc-logo" viewBox="0 0 1024 1024">
+    <rect width="1024" height="1024" rx="0" fill="#0b0b0b"/>
+    <path fill="#fff" d="M512 170c171 0 310 139 310 310S683 790 512 790c-33 0-64-5-93-14l-169 54 42-131C239 646 202 567 202 480c0-171 139-310 310-310z"/>
+    <g stroke="#0b0b0b" stroke-width="36" stroke-linecap="round" fill="none">
+      <path d="M512 685V320"/><path d="M512 560 389 437"/><path d="M512 505l123-123"/>
+    </g>
+    <g fill="#0b0b0b"><circle cx="512" cy="320" r="52"/><circle cx="389" cy="440" r="52"/><circle cx="634" cy="378" r="52"/></g>
+  </symbol>
+</svg>
+
+<!-- NAVBAR -->
+<nav>
+  <div class="nav-inner glass">
+    <a href="#" class="brand">
+      <svg class="logo"><use href="#tc-logo"/></svg>
+      Tree Chat
+    </a>
+    <div class="nav-links">
+      <a href="#fitur">Fitur</a>
+      <a href="#tampilan">Tampilan</a>
+      <a href="#download">Download</a>
+    </div>
+    <a href="#download" class="btn btn-primary btn-sm">Download</a>
+  </div>
+</nav>
+
+<main class="wrap">
+
+  <!-- HERO -->
+  <header class="hero">
+    <div class="reveal">
+      <div class="pill glass"><span class="dot"></span> Gratis untuk Android</div>
+      <h1>Ngobrol, berbagi,<br><span>tumbuh bersama.</span></h1>
+      <p class="lead">Tree Chat menyatukan chat pribadi, grup, saluran, dan tempat berbagi source code, file, serta website — dalam satu aplikasi yang ringan dan cantik.</p>
+      <div class="cta-row">
+        <a href="https://drive.google.com/file/d/14d8xmC-V-WXe0WlOYGN1-QIXmteKJLAF/view?usp=drivesdk" download class="btn btn-primary">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m6 11 6 6 6-6"/><path d="M5 21h14"/></svg>
+          Download Sekarang
+        </a>
+        <a href="#fitur" class="btn btn-ghost glass">Lihat Fitur</a>
+      </div>
+      <p class="meta">Versi 1.0 · Android 7.0 ke atas</p>
+    </div>
+
+    <div class="phones reveal">
+      <div class="phone back glass"><div class="screen">
+        <img src="https://cdn.imagetourls.com/image/1hQIuKieu.jpg" alt="Halaman percakapan grup Tree Chat" onerror="this.replaceWith(fallback('Percakapan'))">
+      </div></div>
+      <div class="phone front glass"><div class="screen">
+        <img src="https://cdn.imagetourls.com/image/Zpb3CTgU.jpg" alt="Halaman utama Tree Chat" onerror="this.replaceWith(fallback('Beranda'))">
+      </div></div>
+    </div>
+  </header>
+
+  <!-- FITUR -->
+  <section id="fitur">
+    <div class="head reveal">
+      <h2>Semua yang kamu butuhkan untuk terhubung</h2>
+      <p>Simpel di luar, lengkap di dalam.</p>
+    </div>
+    <div class="grid">
+      <div class="card glass reveal">
+        <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 21l1.9-5.4A8 8 0 1 1 21 12z"/></svg></div>
+        <h3>Chat & Grup</h3>
+        <p>Kirim pesan, balas, beri reaksi, dan kirim stiker ke teman atau grup favoritmu.</p>
+      </div>
+      <div class="card glass reveal">
+        <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11v2a1 1 0 0 0 1 1h2l5 4V6L6 10H4a1 1 0 0 0-1 1z"/><path d="M16 9a3 3 0 0 1 0 6"/><path d="M19 6a7 7 0 0 1 0 12"/></svg></div>
+        <h3>Saluran</h3>
+        <p>Ikuti saluran resmi dan komunitas untuk kabar terbaru, atau buat saluranmu sendiri.</p>
+      </div>
+      <div class="card glass reveal">
+        <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/></svg></div>
+        <h3>Berbagi Kode & File</h3>
+        <p>Bagikan source code, file, dan website — cari berdasarkan bahasa seperti JavaScript, Python, atau PHP.</p>
+      </div>
+      <div class="card glass reveal">
+        <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9" stroke-dasharray="3 3"/><circle cx="12" cy="12" r="5"/></svg></div>
+        <h3>Status</h3>
+        <p>Bagikan momen lewat foto atau video yang bisa dilihat teman-temanmu.</p>
+      </div>
+      <div class="card glass reveal">
+        <div class="ic"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M10 2l1.8 5.2L17 9l-5.2 1.8L10 16l-1.8-5.2L3 9l5.2-1.8zM18 13l.9 2.1L21 16l-2.1.9L18 19l-.9-2.1L15 16l2.1-.9z"/></svg></div>
+        <h3>Asisten AI</h3>
+        <p>Tombol ajaib selalu siap membantu: tanya apa saja langsung dari aplikasi.</p>
+      </div>
+      <div class="card glass reveal">
+        <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a9 9 0 1 0 0 18c1 0 1.5-.8 1.5-1.5 0-1.2-1-1.5-1-2.5S13.3 15 14.5 15H17a4 4 0 0 0 4-4c0-4.4-4-8-9-8z"/><circle cx="7.5" cy="11" r="1"/><circle cx="10.5" cy="7" r="1"/><circle cx="15" cy="7.5" r="1"/></svg></div>
+        <h3>Tema Sesukamu</h3>
+        <p>Pilih warna dasar favorit dan atur profil, banner, serta bio sesuai gayamu.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- GALERI -->
+  <section id="tampilan">
+    <div class="head reveal">
+      <h2>Lihat lebih dekat</h2>
+      <p>Desain kaca yang lembut, nyaman dipakai seharian.</p>
+    </div>
+    <div class="gallery reveal">
+      <figure class="shot glass"><div class="screen"><img src="https://cdn.imagetourls.com/image/Zpb3CTgU.jpg" alt="Beranda" onerror="this.replaceWith(fallback('Beranda'))"></div><figcaption>Beranda</figcaption></figure>
+      <figure class="shot glass"><div class="screen"><img src="https://cdn.imagetourls.com/image/1hQIuKieu.jpg" alt="Percakapan" onerror="this.replaceWith(fallback('Percakapan'))"></div><figcaption>Percakapan</figcaption></figure>
+      <figure class="shot glass"><div class="screen"><img src="https://cdn.imagetourls.com/image/HRFZcc3Y.jpg" alt="Saluran" onerror="this.replaceWith(fallback('Saluran'))"></div><figcaption>Saluran</figcaption></figure>
+      <figure class="shot glass"><div class="screen"><img src="https://cdn.imagetourls.com/image/mKi5uuvz.jpg" alt="Berbagi" onerror="this.replaceWith(fallback('Berbagi'))"></div><figcaption>Berbagi</figcaption></figure>
+      <figure class="shot glass"><div class="screen"><img src="https://cdn.imagetourls.com/image/1fbklasF2.jpg" alt="Pengaturan" onerror="this.replaceWith(fallback('Pengaturan'))"></div><figcaption>Pengaturan</figcaption></figure>
+    </div>
+  </section>
+
+  <!-- DOWNLOAD -->
+  <section id="download">
+    <div class="download glass reveal">
+      <svg class="big-logo"><use href="#tc-logo"/></svg>
+      <h2>Siap bergabung di Tree Chat?</h2>
+      <p>Download sekarang dan mulai ngobrol dengan teman, komunitas, dan sesama developer.</p>
+      <div class="store-row">
+        <a href="TreeChat.apk" download class="store dark">
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M17.6 9.5 19.4 6.4a.5.5 0 0 0-.9-.5l-1.8 3.1A10.9 10.9 0 0 0 12 8c-1.7 0-3.3.4-4.7 1L5.5 5.9a.5.5 0 1 0-.9.5l1.8 3.1A9.8 9.8 0 0 0 2 17h20a9.8 9.8 0 0 0-4.4-7.5zM7 14.3a1 1 0 1 1 0-2 1 1 0 0 1 0 2zm10 0a1 1 0 1 1 0-2 1 1 0 0 1 0 2z"/></svg>
+          <span><small>Download langsung</small><b>File APK Android</b></span>
+        </a>
+        <a href="#" class="store glass">
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M3.6 2.3 13.8 12 3.6 21.7a1.3 1.3 0 0 1-.6-1.1V3.4c0-.5.2-.9.6-1.1zm11.2 10.7 2.6 2.6-11.6 6.6 9-9.2zm3.8-3.8 3 1.7c.9.5.9 1.8 0 2.3l-3 1.7-2.9-2.9 2.9-2.8zM5.8 1.8l11.6 6.6-2.6 2.6-9-9.2z"/></svg>
+          <span><small>Segera hadir di</small><b>Google Play</b></span>
+        </a>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  © <span id="yr"></span> Tree Chat. Dibuat dengan 🌱 untuk ngobrol yang lebih seru.
+</footer>
+
+<script>
+  // Placeholder jika gambar screenshot belum ada
+  function fallback(label){
+    const d=document.createElement('div');
+    d.className='ph-fallback';
+    d.textContent='Screenshot '+label;
+    return d;
+  }
+  // Animasi muncul saat di-scroll
+  const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('show');io.unobserve(e.target)}}),{threshold:.12});
+  document.querySelectorAll('.reveal').forEach(el=>io.observe(el));
+  document.getElementById('yr').textContent=new Date().getFullYear();
+</script>
+</body>
+</html>
